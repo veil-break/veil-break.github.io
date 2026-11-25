@@ -16,6 +16,8 @@
   --tracking-hud: 0.18em;
   --tracking-label: 0.15em;
 
+  --font-hud: Montserrat, Novecento Sans Wide, Poppins, Work Sans, Arial, sans-serif, var(--font-body);
+
   --site-space-1: var(--space-2);
   --site-space-2: var(--space-4);
   --site-space-3: var(--space-6);

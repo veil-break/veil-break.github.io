@@ -60,9 +60,43 @@
   /* the frame draws above the sticky head and tabs, which would cover an inset shadow on the shell */
   .dossier__shell::after { content: ""; position: absolute; inset: 0; z-index: 3; pointer-events: none; box-shadow: inset 0 0 0 1px var(--line-strong); }
   .dossier__art { position: relative; overflow: hidden; background: radial-gradient(70% 60% at 50% 60%, color-mix(in srgb, var(--signal) 32%, var(--panel-solid)), var(--panel-solid) 78%); border-inline-end: 1px solid var(--line); }
-  .dossier__figure { position: absolute; inset: 3% 0 0; inline-size: 100%; block-size: 97%; object-fit: contain; object-position: 50% 100%; filter: drop-shadow(0 0 28px color-mix(in srgb, var(--signal) 45%, transparent)); animation: fighter-rise 700ms var(--ease-snap) both; }
-  .dossier__code { position: absolute; inset: auto 0 -0.12em; text-align: center; font: 700 clamp(7rem, 15vw, 13rem)/0.8 var(--font-display); color: transparent; -webkit-text-stroke: 1px color-mix(in srgb, var(--signal) 50%, transparent); }
-  @keyframes fighter-rise { from { opacity: 0; translate: 0 4%; filter: brightness(3) blur(4px); } }
+
+  .dossier__figure {
+    position: absolute;
+    inset: 3% 0 0;
+    inline-size: 100%;
+    block-size: 97%;
+    object-fit: contain;
+    object-position: 50% 100%;
+    filter: drop-shadow(0 0 28px color-mix(in srgb, var(--signal) 45%, transparent));
+    animation: fighter-rise 3100ms infinite ease-out;
+  }
+
+  .dossier__code {
+    position: absolute;
+    inset: auto 0 -0.12em;
+    text-align: center; font: 700 clamp(7rem, 15vw, 13rem)/0.8 var(--font-display); color: transparent; -webkit-text-stroke: 1px color-mix(in srgb, var(--signal) 50%, transparent); }
+
+  @keyframes fighter-rise {
+    from {
+      opacity: 0;
+      top: 40%;
+      filter:  contrast(8) blur(22px);
+    }
+    42% {
+      opacity: 0.5;
+      top: 5%;
+      filter: contrast(1) blur(3px)
+    }
+    to {
+      opacity: 1;
+      top: 0%;
+      filter: contrast(1) blur(0px)
+    }
+  }
+
+
+
   .dossier__scroll { overflow-y: auto; overscroll-behavior: contain; scrollbar-color: var(--line-strong) transparent; }
   .dossier__controls { display: flex; align-items: center; gap: 6px; flex: none; }
   .dossier__controls .icon-button { inline-size: 44px; block-size: 44px; }
@@ -86,6 +120,53 @@
 
   /* abilities: compact cards; each carries its own rank toggle, the bar above sets every card at once */
   .dossier__panel--abilities { gap: 10px; }
+
+
+    #dossier {
+        border: none !important;
+
+        .dossier__shell::after {
+            box-shadow: -163px -60px 190px -30px #5200776e inset;
+            mix-blend-mode: color-burn;
+        }
+
+        #dossier::before {
+            content: "";
+            position: fixed;
+            left: 0;
+            right: 0;
+            top: 0;
+            bottom: 0;
+            background:
+                radial-gradient(#ffeccf45 21%, #3853674a 48%, #1b192080 75%),
+                linear-gradient(98deg, #ff808012 40%, #1f003c88 90%);
+
+            mix-blend-mode: lighten;
+            z-index: 10000;
+            display: block;
+            background-size: 100vw 100vw;
+            background-position: center;
+            pointer-events: none;
+        }
+
+        #dossier-name {
+            position: relative;
+            color: #54ff53a0;
+            display: block;
+            mix-blend-mode: screen;
+        }
+    }
+
+    /* .
+    ⟁⺃⺄⺂⩶⩵⩭⟣⟢⟡➨☌◈⊹∌cross s   ⃣  ⃣ ⃣  ⃣   ⃣  ⃣ ⃤  ⃤  ⃣  ⃤ ⃣   ⃤   ⃣  ⃤     ⃣     ⃤  a⃤⃟⃝⃟.⃤  ㋺ ︭ ︬ ︫︫ ︫ $>t︭vn︭︥︦d⁤︭︦r︭︦a︬ ︥ ⟁⃤⟁⃤⃟   ⟁⃤ .᜶᜶᜶᜶᜶᜶☣︎⚠︎☠︎ ⚡︎⃤ 〠
+
+    ㋺⃤⃞  ◈ ◈⟁⃣⃟⃤⃞⃝⃝⃝⃞⃞⃞⃞⃞⃣⃣⃣⃤
+
+
+    ⊹⃤ .   ×+¬  ∴⃝ <≠ snares ‹ıd(?:\\x[…](\d{4}))›
+    */
+
+
   .abilities__bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-block-end: 4px; }
   .abilities__bar .segmented { --seg-on: var(--signal); }
   .ability { --cut: var(--cut-sm); --fill: var(--panel); --edge: var(--line); display: grid; gap: 6px; padding: 12px 14px 10px; }
@@ -101,6 +182,7 @@
   .ability__form { display: grid; gap: 2px; animation: rank-in var(--dur-ui) var(--ease-out); }
   .ability__rank { color: var(--signal); font-size: 0.68rem; }
   .ability__text { color: var(--text-2); font-size: 0.9rem; line-height: 1.55; }
+
   @keyframes rank-in { from { opacity: 0; translate: 6px 0; } }
   .disclosure > summary { cursor: pointer; color: var(--text-3); padding-block: 2px; inline-size: max-content; }
   .disclosure > summary:hover { color: var(--text); }
