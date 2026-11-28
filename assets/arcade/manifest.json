@@ -1,0 +1,14 @@
+{
+ "assets/arcade/battle-skill-drag.wash.webp": "9ad0b081876685a246768939832fc7a5033cf83d0882bf3d451ec7419ab0bbfb webp q60 m4 156x338 alpha>=12 blur7",
+ "assets/arcade/battle-skill-drag.webp": "9ad0b081876685a246768939832fc7a5033cf83d0882bf3d451ec7419ab0bbfb webp q84 m4 780x1688 alpha>=12",
+ "assets/arcade/boss-5.wash.webp": "b51c443a218ad83bf65a66bb0f1b4ceddf3f2a4c597ea8208de441dc0c672d9a webp q60 m4 156x338 alpha>=12 blur7",
+ "assets/arcade/boss-5.webp": "b51c443a218ad83bf65a66bb0f1b4ceddf3f2a4c597ea8208de441dc0c672d9a webp q84 m4 780x1688 alpha>=12",
+ "assets/arcade/deploy-open.wash.webp": "283d98741905d6cc2bad3cd93c0d4ae05978213e05b5ce5596f1db378c63e39a webp q60 m4 156x338 alpha>=12 blur7",
+ "assets/arcade/deploy-open.webp": "283d98741905d6cc2bad3cd93c0d4ae05978213e05b5ce5596f1db378c63e39a webp q84 m4 780x1688 alpha>=12",
+ "assets/arcade/gui-route.wash.webp": "68c0d843c6e0e636b5367913aede87447d3392927fe80213dcc4c4fe9c8a6bca webp q60 m4 156x338 alpha>=12 blur7",
+ "assets/arcade/gui-route.webp": "68c0d843c6e0e636b5367913aede87447d3392927fe80213dcc4c4fe9c8a6bca webp q84 m4 780x1688 alpha>=12",
+ "assets/arcade/squad.wash.webp": "5ea75a75b820c8146dc8a5f383c385355f49c1266f5cb97a36b44a1dfeaf85a0 webp q60 m4 156x338 alpha>=12 blur7",
+ "assets/arcade/squad.webp": "5ea75a75b820c8146dc8a5f383c385355f49c1266f5cb97a36b44a1dfeaf85a0 webp q84 m4 780x1688 alpha>=12",
+ "assets/arcade/world-emerge.wash.webp": "324240130893ff4dcd3fdcd769dfe505042081f830bbc227ddf7439fbf6d1201 webp q60 m4 156x338 alpha>=12 blur7",
+ "assets/arcade/world-emerge.webp": "324240130893ff4dcd3fdcd769dfe505042081f830bbc227ddf7439fbf6d1201 webp q84 m4 780x1688 alpha>=12"
+}

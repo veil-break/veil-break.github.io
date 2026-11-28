@@ -1,4 +1,4 @@
-/** View pieces for one fighter, shared by the landing and the archive. Plain data in, DOM out. */
+/** View pieces for one fighter, as the archive draws them. Plain data in, DOM out. */
 import { element, image, maskIcon } from './dom.js';
 import { assetUrl, KITS } from './roster.js';
 
@@ -25,14 +25,6 @@ export function chips(roster, fighter, root) {
   kit.title = KITS[fighter.kit].detail;
   row.append(role, element('span', `chip chip--${fighter.rarity}`, fighter.rarity), kit);
   return row;
-}
-
-export function skillChip(fighter, skill, root) {
-  const chip = element('li', 'skill-chip shape');
-  const copy = element('span');
-  copy.append(element('small', 'hud', skill.slot), element('b', '', skill.name));
-  chip.append(skill.icon ? maskIcon(assetUrl(root, skill.icon), { tone: 'var(--signal)' }) : element('span'), copy);
-  return chip;
 }
 
 export function face(fighter, root, { size = 'thumb', className = '' } = {}) {

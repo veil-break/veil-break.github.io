@@ -29,15 +29,3 @@ export function observeReveals(root = document) {
   nodes.forEach((node) => observer.observe(node));
   return () => observer.disconnect();
 }
-
-/** rAF-throttled callback, so scroll and pointer handlers write styles at most once a frame. */
-export function perFrame(callback) {
-  let queued = false;
-  let last;
-  return (...args) => {
-    last = args;
-    if (queued) return;
-    queued = true;
-    requestAnimationFrame(() => { queued = false; callback(...last); });
-  };
-}

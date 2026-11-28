@@ -43,6 +43,38 @@ test('the vendored design-system kit is complete', () => {
   for (const font of fonts) expect(exists(`vendor/veilbreak/gui/${font}`)).toBe(true);
 });
 
+describe('the landing', () => {
+  const html = readFileSync(join(SITE, 'index.html'), 'utf8');
+  const arcade = read('assets/arcade/source.json');
+  const all = (pattern) => [...html.matchAll(pattern)].map((match) => match[1]);
+
+  test('every local file it names exists', () => {
+    const paths = all(/(?:src|href)="([^"#:]+)"/g);
+    expect(paths.length).toBeGreaterThan(10);
+    for (const path of paths) expect(exists(path.endsWith('/') ? `${path}index.html` : path)).toBe(true);
+  });
+  test('its scenes are the synced arcade captures in order, each with its wash', () => {
+    expect(arcade.repository).toBe('veil-break/.github-private');
+    expect(arcade.commit).toMatch(/^[0-9a-f]{40}$/);
+    expect(all(/class="scene__shot" src="assets\/arcade\/([^"]+)\.webp"/g)).toEqual(arcade.scenes);
+    expect(all(/class="beat__wash" src="assets\/arcade\/([^"]+)\.wash\.webp"/g)).toEqual(arcade.scenes);
+  });
+  test('beats are numbered in order and the rail has a tick for each', () => {
+    const beats = all(/<section class="beat[^"]*" id="([^"]+)"/g);
+    expect(all(/<section class="beat[^>]*style="--i: (\d+)"/g).map(Number)).toEqual(beats.map((_, index) => index));
+    expect(all(/<a href="#([^"]+)"(?: aria-current="step")?><span class="visually-hidden">/g)).toEqual(beats);
+  });
+  test('the rain it paints is the kit\u2019s text colour', () => {
+    const text = readFileSync(join(SITE, 'vendor/veilbreak/gui/tokens.css'), 'utf8').match(/--text: (#[0-9a-f]{6});/)[1];
+    expect(readFileSync(join(SITE, 'styles/pages/landing.css'), 'utf8')).toContain(`stroke='%23${text.slice(1)}'`);
+  });
+  test('it counts the roster the archive holds', () => {
+    const counts = all(/data-roster-count>(\d+)</g).map(Number);
+    expect(counts.length).toBeGreaterThan(0);
+    for (const count of counts) expect(count).toBe(roster.fighters.length);
+  });
+});
+
 test('per-fighter records are the producer record plus its canonical module', () => {
   const detail = read(`characters/data/${roster.fighters[0].id}.json`);
   expect(detail.record.id).toBe(roster.fighters[0].id);

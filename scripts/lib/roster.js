@@ -9,12 +9,6 @@ export const KITS = {
   authored: { label: 'authored kit', detail: 'tuned from the attribute specification' },
   hypothesis: { label: 'hypothesis kit', detail: 'authored from the concept sheet; a reviewable hypothesis, tuned later' },
 };
-export const CLASS_COPY = {
-  breaker: 'cracks barriers, crushes cover and punishes anything that stands still too long.',
-  striker: 'precision damage from range — lines, fans and finishers that delete a target.',
-  bastion: 'holds the street: wards, walls and bodies between the squad and the breach.',
-  operator: 'tempo, healing and control — the hands that keep a run alive.',
-};
 const TICKS_PER_SECOND = 30;
 const CENTIMETRES_PER_METRE = 100;
 
@@ -79,36 +73,7 @@ export function skillMeta(skill) {
   return parts.join(' · ');
 }
 
-/** A small seeded generator so a page can shuffle the same way twice (tests) or differently per visit. */
-export function seeded(seed) {
-  let state = (seed >>> 0) || 1;
-  return () => {
-    state ^= state << 13; state ^= state >>> 17; state ^= state << 5;
-    return (state >>> 0) / 4294967296;
-  };
-}
-
-/** Fisher–Yates over a copy. */
-export function shuffle(items, random) {
-  const pool = [...items];
-  for (let i = pool.length - 1; i > 0; i--) {
-    const j = Math.floor(random() * (i + 1));
-    [pool[i], pool[j]] = [pool[j], pool[i]];
-  }
-  return pool;
-}
-
-/** One fighter from each of `count` different classes. */
-export function pickSquad(fighters, random, count = 3) {
-  const squad = [];
-  for (const fighter of shuffle(fighters, random)) {
-    if (squad.length === count) break;
-    if (!squad.some((member) => member.role === fighter.role)) squad.push(fighter);
-  }
-  return squad;
-}
-
-/** Index arithmetic for the spotlight carousel. */
+/** Index arithmetic for the dossier arrows: wraps both ways. */
 export function step(index, delta, length) {
   return ((index + delta) % length + length) % length;
 }

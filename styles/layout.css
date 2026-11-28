@@ -1,9 +1,5 @@
-/* layout.css — page frame, sections and the fixed header */
+/* layout.css — the archive's page frame: shell, fixed header and footer */
 .page-shell { inline-size: min(100% - 2 * var(--site-gutter), var(--site-max)); margin-inline: auto; }
-.section { position: relative; padding-block: var(--site-section); }
-.section-head { display: grid; gap: var(--site-space-2); margin-block-end: var(--site-space-5); max-inline-size: 60rem; }
-.section-head h2 { font-size: var(--fs-h2); }
-.section-head p { color: var(--text-2); font-size: var(--fs-lede); max-inline-size: 42rem; }
 
 .site-header { position: fixed; inset: 0 0 auto; z-index: var(--layer-popover); block-size: var(--site-header); display: flex; align-items: center; justify-content: space-between; gap: var(--site-space-2); padding-inline: var(--site-gutter); background: linear-gradient(var(--site-ground), transparent); transition: background var(--dur-ui) var(--ease-out); }
 .site-header[data-solid] { background: color-mix(in srgb, var(--site-ground) 88%, transparent); backdrop-filter: blur(10px); border-block-end: 1px solid var(--line); }

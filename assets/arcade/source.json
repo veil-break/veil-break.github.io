@@ -1,0 +1,13 @@
+{
+ "repository": "veil-break/.github-private",
+ "path": "docs/games/arcade/screenshots",
+ "commit": "9e28ec78f6391b889e3c0be6bd0cd28a7c44c8e6",
+ "scenes": [
+  "deploy-open",
+  "battle-skill-drag",
+  "world-emerge",
+  "gui-route",
+  "boss-5",
+  "squad"
+ ]
+}

@@ -6,10 +6,7 @@
   --site-max: 1440px;
   --site-header: 64px;
 
-  --fs-hero: clamp(3.4rem, 16.5vw, 15rem);
   --fs-h1: clamp(2.6rem, 9vw, 7rem);
-  --fs-h2: clamp(2.1rem, 6.4vw, 5.25rem);
-  --fs-h3: clamp(1.35rem, 2.6vw, 2rem);
   --fs-lede: clamp(1.05rem, 1.6vw, 1.3rem);
   --fs-body: 1rem;
   --fs-hud: 0.75rem;
@@ -21,19 +18,11 @@
   --site-space-3: var(--space-6);
   --site-space-4: var(--space-8);
   --site-space-5: var(--space-12);
-  --site-section: clamp(96px, 16vh, 200px);
 
   /* rarity → the kit's tier ramp (RarityTier) */
   --rarity-rare: var(--tier-blue);
   --rarity-epic: var(--tier-violet);
   --rarity-legendary: var(--tier-gold);
-
-  /* the breach: the kit's glitch and signal colours, as one gradient vocabulary */
-  --breach-gradient: linear-gradient(100deg, var(--enemy) 0%, var(--power) 50%, var(--ally) 100%);
-  --scan-lines: repeating-linear-gradient(0deg, transparent 0 3px, #0000002e 3px 4px);
-
-  --handoff-duration: 2400ms;
-  --fault-duration: 640ms;
 }
 
 /* class tones: the kit has no class colours, so the site maps each class onto one kit semantic */

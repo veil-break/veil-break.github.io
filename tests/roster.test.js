@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { assetUrl, clearFilters, countBy, filterFighters, matches, pickSquad, readFilters, seeded, shuffle, skillMeta, statScale, step, writeFilters } from '../scripts/lib/roster.js';
+import { assetUrl, clearFilters, countBy, filterFighters, matches, readFilters, skillMeta, statScale, step, writeFilters } from '../scripts/lib/roster.js';
 
 const fighter = (id, role, kit = 'authored', extra = {}) => ({
   id, name: id[0].toUpperCase() + id.slice(1), code: id.slice(0, 2).toUpperCase(), role, kit, rarity: 'epic', callsign: `${id} call`,
@@ -53,22 +53,8 @@ describe('skill readout', () => {
   });
 });
 
-describe('squad and carousel', () => {
-  test('seeded shuffles are permutations and repeatable', () => {
-    const items = [...Array(20).keys()];
-    const a = shuffle(items, seeded(7));
-    expect([...a].sort((x, y) => x - y)).toEqual(items);
-    expect(shuffle(items, seeded(7))).toEqual(a);
-    expect(shuffle(items, seeded(8))).not.toEqual(a);
-  });
-  test('a squad holds distinct classes', () => {
-    for (let seed = 1; seed < 50; seed++) {
-      const squad = pickSquad(roster, seeded(seed), 3);
-      expect(squad).toHaveLength(3);
-      expect(new Set(squad.map((f) => f.role)).size).toBe(3);
-    }
-  });
-  test('carousel steps wrap both ways', () => {
+describe('dossier arrows', () => {
+  test('steps wrap both ways', () => {
     expect(step(0, -1, 47)).toBe(46);
     expect(step(46, 1, 47)).toBe(0);
     expect(step(3, 0, 47)).toBe(3);

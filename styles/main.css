@@ -1,4 +1,4 @@
-/* main.css — the one entry both pages load. Layer order is declared once, here.
+/* main.css — the one entry every page loads. Layer order is declared once, here.
    kit: the vendored @veilbreak/gui tokens (vendor/veilbreak/gui, synced by tools/sync.py) — the only colour, type,
    motion and cut authority. tokens: site-level aliases onto the kit; never a raw colour. */
 @layer reset, kit, tokens, base, layout, components, pages, utilities, overrides;

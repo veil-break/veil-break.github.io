@@ -1,12 +1,14 @@
 #!/usr/bin/env python3
-"""Sync the public pages from their two producers.
+"""Sync the public pages from their three producers.
 
 characters (veil-break/characters)      -> data/roster.json, characters/data/, characters/media/
 design-system (veilbreak-design-system) -> vendor/veilbreak/gui/ (the @veilbreak/gui web kit dist)
+arcade (the hub, veil-break/.github-private: docs/games/arcade/screenshots) -> assets/arcade/ (the landing's scenes)
 
-Both producers are sibling checkouts in a veilbreak workspace. Every output is a derived view: edit
-the producers, then rerun this tool. `--check` writes nothing and exits 1 when any output is stale.
-Images are re-encoded only when their source bytes change (characters/media/manifest.json), so
+The producers are sibling checkouts in a veilbreak workspace. Every output is a derived view: edit
+the producers, then rerun this tool. `--check` writes nothing and exits 1 when any output is stale;
+`--only <producer>` (repeatable) leaves the other producers' outputs alone.
+Images are re-encoded only when their source bytes change (the manifest.json beside them), so
 `--check` never depends on the local WebP encoder build, and it compares git lfs pointers by their oid, so it needs no
 lfs objects either. Images need Pillow (`pip install pillow`).
 """
@@ -39,6 +41,13 @@ ARTWORK = {
     'dossier': (('concept-sheet', 'selected-dossier'), (1600, 1600), 80),
 }
 
+# The landing's scenes, in page order: arcade captures the hub keeps for the game's README (it has no manifest for
+# them, so these are filenames). Each becomes the frame's shot and a small pre-blurred wash behind the frame.
+ARCADE_SCREENSHOTS = 'docs/games/arcade/screenshots'
+ARCADE_SCENES = ('deploy-open', 'battle-skill-drag', 'world-emerge', 'gui-route', 'boss-5', 'squad')
+ARCADE_SHOT = ((780, 1688), 84)
+ARCADE_WASH = ((156, 338), 60, 7)
+
 
 def sha256(data: bytes) -> str:
     return hashlib.sha256(data).hexdigest()
@@ -52,8 +61,10 @@ def first_existing(*candidates: Path) -> Path | None:
     return next((path for path in candidates if path.is_dir()), None)
 
 
-def commit_of(root: Path) -> str:
-    result = subprocess.run(['git', '-C', str(root), 'rev-parse', 'HEAD'], capture_output=True, text=True, check=False)
+def commit_of(root: Path, path: str | None = None) -> str:
+    """HEAD, or the last commit that touched `path` (so a source that did not move keeps its record)."""
+    command = ['git', '-C', str(root), 'log', '-1', '--format=%H', '--', path] if path else ['git', '-C', str(root), 'rev-parse', 'HEAD']
+    result = subprocess.run(command, capture_output=True, text=True, check=False)
     return result.stdout.strip() or 'unknown'
 
 
@@ -142,15 +153,15 @@ def summary(record: dict, media: dict[str, str]) -> dict:
 class ImageCache:
     """Re-encode an image only when its source bytes change."""
 
-    def __init__(self, outputs: Outputs, check: bool) -> None:
-        self.outputs, self.check = outputs, check
-        path = SITE / 'characters/media/manifest.json'
+    def __init__(self, outputs: Outputs, check: bool, manifest: str = 'characters/media/manifest.json') -> None:
+        self.outputs, self.check, self.path = outputs, check, manifest
+        path = SITE / manifest
         self.previous = json.loads(path.read_text()) if path.is_file() else {}
         self.manifest: dict[str, str] = {}
 
-    def webp(self, source: Path, relative: str, box: tuple[int, int], quality: int) -> str:
+    def webp(self, source: Path, relative: str, box: tuple[int, int], quality: int, blur: int = 0) -> str:
         data = source.read_bytes()
-        recipe = f'webp q{quality} m{WEBP_METHOD} {box[0]}x{box[1]} alpha>={ALPHA_FLOOR}'
+        recipe = f'webp q{quality} m{WEBP_METHOD} {box[0]}x{box[1]} alpha>={ALPHA_FLOOR}' + (f' blur{blur}' if blur else '')
         digest, target = f'{content_digest(data)} {recipe}', SITE / relative
         self.manifest[relative] = digest
         if self.previous.get(relative) == digest and target.is_file():
@@ -158,20 +169,22 @@ class ImageCache:
         if self.check:
             return self.outputs.put(relative, b'')  # stale: the manifest names a different source
         if lfs_pointer(data):
-            sys.exit(f'{source} changed and is a git lfs pointer: run `git lfs pull` in the characters checkout')
-        from PIL import Image  # noqa: PLC0415  (only an image change needs Pillow)
+            sys.exit(f'{source} changed and is a git lfs pointer: run `git lfs pull` in its checkout')
+        from PIL import Image, ImageFilter  # noqa: PLC0415  (only an image change needs Pillow)
 
         image = Image.open(io.BytesIO(data))
         image = image.convert('RGBA' if 'A' in image.getbands() else 'RGB')
         if image.mode == 'RGBA':
             image.putalpha(image.getchannel('A').point(lambda a: 0 if a < ALPHA_FLOOR else a))
         image.thumbnail(box, Image.Resampling.LANCZOS)
+        if blur:
+            image = image.filter(ImageFilter.GaussianBlur(blur))
         buffer = io.BytesIO()
         image.save(buffer, 'WEBP', quality=quality, method=WEBP_METHOD)
         return self.outputs.put(relative, buffer.getvalue())
 
     def finish(self) -> None:
-        self.outputs.put('characters/media/manifest.json', (json.dumps(self.manifest, indent=1, sort_keys=True) + '\n').encode())
+        self.outputs.put(self.path, (json.dumps(self.manifest, indent=1, sort_keys=True) + '\n').encode())
 
 
 def sync_characters(root: Path, outputs: Outputs, check: bool) -> dict:
@@ -246,21 +259,58 @@ def sync_design_system(root: Path, outputs: Outputs) -> dict:
     return source
 
 
+# ── arcade ──────────────────────────────────────────────────────────────────
+
+
+def sync_arcade(root: Path, outputs: Outputs, check: bool) -> dict:
+    outputs.own('assets/arcade')
+    images = ImageCache(outputs, check, 'assets/arcade/manifest.json')
+    (shot_box, shot_quality), (wash_box, wash_quality, wash_blur) = ARCADE_SHOT, ARCADE_WASH
+    for scene in ARCADE_SCENES:
+        capture = root / ARCADE_SCREENSHOTS / f'{scene}.png'
+        images.webp(capture, f'assets/arcade/{scene}.webp', shot_box, shot_quality)
+        images.webp(capture, f'assets/arcade/{scene}.wash.webp', wash_box, wash_quality, wash_blur)
+    images.finish()
+    source = {
+        'repository': 'veil-break/.github-private',
+        'path': ARCADE_SCREENSHOTS,
+        'commit': commit_of(root, ARCADE_SCREENSHOTS),
+        'scenes': list(ARCADE_SCENES),
+    }
+    outputs.put('assets/arcade/source.json', (json.dumps(source, indent=1) + '\n').encode())
+    return source
+
+
+PRODUCERS = ('characters', 'design-system', 'arcade')
+
+
 def main() -> int:
     workspace = SITE.parent
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument('--characters', type=Path, default=first_existing(workspace / 'characters', workspace / 'veilbreak-characters'))
     parser.add_argument('--design-system', type=Path, default=first_existing(workspace / 'veilbreak-design-system'))
+    parser.add_argument('--hub', type=Path, default=first_existing(workspace / 'veilbreak-readme', workspace / '.github-private'))
+    parser.add_argument('--only', action='append', choices=PRODUCERS, help='sync or check only this producer (repeatable)')
     parser.add_argument('--check', action='store_true', help='write nothing; exit 1 when an output is stale')
     args = parser.parse_args()
-    if not args.characters or not args.design_system:
-        parser.error('pass --characters and --design-system (no sibling checkout found)')
+    wanted = args.only or PRODUCERS
+    roots = {'characters': args.characters, 'design-system': args.design_system, 'arcade': args.hub}
+    missing = [name for name in wanted if not roots[name]]
+    if missing:
+        parser.error(f"no sibling checkout found for {', '.join(missing)}: pass --characters, --design-system or --hub")
 
-    outputs = Outputs()
-    characters = sync_characters(args.characters.resolve(), outputs, args.check)
-    kit = sync_design_system(args.design_system.resolve(), outputs)
+    outputs, labels = Outputs(), []
+    if 'characters' in wanted:
+        characters = sync_characters(roots['characters'].resolve(), outputs, args.check)
+        labels.append(f"characters {characters['version']} @ {characters['commit'][:8]}")
+    if 'design-system' in wanted:
+        kit = sync_design_system(roots['design-system'].resolve(), outputs)
+        labels.append(f"gui {kit['version']} @ {kit['commit'][:8]}")
+    if 'arcade' in wanted:
+        arcade = sync_arcade(roots['arcade'].resolve(), outputs, args.check)
+        labels.append(f"arcade screenshots @ {arcade['commit'][:8]}")
     stale = outputs.stale()
-    label = f"characters {characters['version']} @ {characters['commit'][:8]} · gui {kit['version']} @ {kit['commit'][:8]}"
+    label = ' · '.join(labels)
     if args.check:
         print('\n'.join(f'stale: {path}' for path in stale) or f'up to date ({label})')
         return 1 if stale else 0

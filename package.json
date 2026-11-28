@@ -2,7 +2,7 @@
   "name": "veil-break.github.io",
   "private": true,
   "type": "module",
-  "description": "The public Veilbreak pages: the immersive landing and the fighter archive. Static; no build step.",
+  "description": "The public Veilbreak pages: the Veilbreak Arcade preview and the fighter archive. Static; no build step.",
   "scripts": {
     "sync": "python3 tools/sync.py",
     "check": "python3 tools/sync.py --check",
